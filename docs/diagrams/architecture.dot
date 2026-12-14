@@ -1,0 +1,32 @@
+digraph AgentMorph {
+  graph [rankdir=TB, bgcolor="white", pad=0.25, nodesep=0.30, ranksep=0.42, fontname="DejaVu Sans", fontsize=18, label="AgentMorph | Proposed architecture", labelloc=t, labeljust=l];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, color="#9CAFC0", fillcolor="#F3F6FA", fontcolor="#172B40", margin="0.18,0.11"];
+  edge [color="#6B7D8E", arrowsize=0.65, fontname="DejaVu Sans", fontsize=9, fontcolor="#43566A"];
+  source [label="Existing software\nSource code | tests | documents | traces", fillcolor="#E7EDF5"];
+  subgraph cluster_discovery {
+    label="Discovery and assessment"; labeljust=l; style="rounded,filled"; color="#B3D4D2"; fillcolor="#F1F9F8"; fontcolor="#175A58"; fontsize=12;
+    scan [label="MorphScan\nStatic signals and source evidence", fillcolor="#D9F1EF", color="#66A6A2"];
+    evidence_graph [label="MorphGraph\nBusiness logic and evidence links", fillcolor="#D9F1EF", color="#66A6A2"];
+    assess [label="MorphAssess\nSuitability | risk | uncertainty", fillcolor="#D9F1EF", color="#66A6A2"];
+    scan -> evidence_graph -> assess;
+  }
+  gate [shape=diamond, label="Evidence &\nrisk gate", fillcolor="#FFF5DB", color="#C1A15A"];
+  keep [label="Keep code / review\nEvidence report"];
+  plan [label="MorphPlan\nBoundaries, constraints, tests"];
+  approval [shape=diamond,label="Human\napproval",fillcolor="#FFF5DB",color="#C1A15A"];
+  build [label="MorphBuild\nIsolated transformation"];
+  eval [label="MorphEval\nBaseline and candidate comparison"];
+  release [shape=diamond,label="Validation &\nrelease approval",fillcolor="#FFF5DB",color="#C1A15A"];
+  output [label="Hybrid agent-based software\nDeterministic code + semantic functions + agents",fillcolor="#D9F1EF",color="#66A6A2"];
+  evolve [label="MorphEvolve\nMonitoring and controlled optimization"];
+  source -> scan; assess -> gate;
+  gate -> keep [label="keep / unknown"];
+  gate -> plan [label="candidate"];
+  {rank=same; keep; plan;}
+  plan -> approval -> build [label="approved"];
+  build -> eval -> release;
+  release -> plan [label="revise", constraint=false, style=dashed];
+  release -> output [label="pass"];
+  output -> evolve;
+  evolve -> evidence_graph [label="feedback", constraint=false, style=dashed, color="#358B87"];
+}
