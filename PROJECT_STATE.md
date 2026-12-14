@@ -1,27 +1,18 @@
-# Project State
+# AgentMorph · 2026-12-14
 
-As of 2026-12-14: documentation baseline prepared from project discussions. Local implementation and Git state have not been inspected by this chat; do not interpret this file as a report of the actual local repository.
+M0 in progress. The original ten files are preserved at 1d51551. The complete archive was unavailable, so additional material such as the Chinese README and full related-work comparison still needs reconciliation. No remote configured.
 
-## Current milestone
+## Verified locally
 
-M0/M1 planned. Reconcile this baseline with existing local work before proceeding.
+Python 3.11.13 with setuptools, wheel and pytest preinstalled in a local venv.
 
-## Available in this document package
+```sh
+uv --no-cache pip install --offline --no-build-isolation -e '.[test]'
+.venv/bin/python -m pytest -q
+```
 
-English and Chinese README, product context, requirements, architecture diagrams, technical route, evaluation protocol, references, safety design, roadmap, Codex kickoff and collaboration rules.
+Two tests passed for package import and AST fixture boundaries. GitHub Actions is configured but unverified. Ruff and mypy have not run. No scanner, model, benchmark results or migration implementation yet.
 
-## Verified implementation
+## Next Codex task
 
-None claimed. No scanner runs, tests or benchmarks have been performed for this package.
-
-## Next actions
-
-1. Inspect current repository, branch and working tree; merge documentation without overwriting existing work blindly.
-2. Review open design decisions and implement M0/M1 according to CODEX_HANDOFF.md.
-3. Record exact test commands, actual results, limitations and commit in this file.
-
-## Open decisions
-
-Name and license; existing local work; benchmark annotation and acceptance thresholds; dependency versions; eventual model provider and data permissions.
-
-Last verified commit: unknown. Maintainer: project owner / Codex after actual inspection.
+Read AGENTS.md, CODEX_HANDOFF.md and docs/M1-morphscan.md. Start T03 with versioned Pydantic contracts and tests for invalid ranges and stable IDs. Continue T04–T10 in dependency order. Keep source scanning offline, read-only and independent of fixture imports. Add lint and type checks to CI when available. Record actual outcomes here.

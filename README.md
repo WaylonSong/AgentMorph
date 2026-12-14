@@ -1,5 +1,7 @@
 # AgentMorph
 
+[Engineering status](PROJECT_STATE.md) · [Architecture](docs/architecture.md) · [Roadmap](ROADMAP.md) · [Codex tasks](docs/M1-morphscan.md) · [Handoff](CODEX_HANDOFF.md)
+
 **An agentic software modernization framework.**
 
 Discover, assess, and safely transform suitable parts of existing software into LLM-powered functions, hybrid modules, and agentic services.
