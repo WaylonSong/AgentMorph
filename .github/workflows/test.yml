@@ -15,3 +15,4 @@ jobs:
       - run: ruff check src tests benchmarks
       - run: python -m mypy src
       - run: agentmorph scan ./examples/legacy-support --offline --output ./reports
+      - run: agentmorph evaluate --benchmark benchmarks/v2

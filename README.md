@@ -125,7 +125,7 @@ Choose a new output directory outside the target for each run. Read `reports/rep
 
 M1 parses UTF-8 Python using the host AST without importing the target. Use a trusted installation outside the target. It skips hidden paths, vendor and generated directories, common credential filenames and symlinks. Limits are 256 KiB per file, 16 MiB total, 10,000 entries and depth 24. Reports contain paths and symbols. Inspect them before sharing. Run on a stable snapshot. Resource limits do not isolate the parser against malicious input.
 
-M1 uses local names and syntax. It cannot prove intent or resolve arbitrary calls. A candidate requires human review. Config files, model assistance, evaluation CLI and the richer proposals below are future work.
+M1 uses local names and syntax. It cannot prove intent or resolve arbitrary calls. A candidate requires human review. Config files, model assistance and the richer proposals below are future work.
 
 ### Candidate discovery
 
@@ -292,3 +292,12 @@ Contributions will be most useful in the form of small reproducible code fixture
 ## License
 
 Apache-2.0 is proposed, subject to maintainer approval. No license grant is implied by this draft. Add the final `LICENSE` file and verify dependency and dataset licensing before public release.
+
+## Offline evaluation
+
+```bash
+agentmorph evaluate --benchmark benchmarks/v2
+agentmorph evaluate --benchmark benchmarks/challenge
+```
+
+Each suite uses unique qualified function names and a sibling expected.json. The command emits JSON and returns 0 for complete agreement, 1 for mismatches, 2 for invalid inputs. The challenge set intentionally exposes open errors. See [evaluation protocol and results](docs/evaluation.md).

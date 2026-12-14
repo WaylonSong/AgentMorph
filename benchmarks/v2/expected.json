@@ -1,0 +1,19 @@
+{
+  "topic": "candidate",
+  "triage": "candidate",
+  "author_topic": "candidate",
+  "scan_feedback": "candidate",
+  "normalized": "candidate",
+  "dispatch": "protected",
+  "route": "protected",
+  "permitted": "protected",
+  "finalize": "protected",
+  "check": "protected",
+  "payout": "protected",
+  "flags": "keep",
+  "mixed": "review_required",
+  "incomplete": "insufficient_evidence",
+  "ambiguous": "insufficient_evidence",
+  "calculate": "keep",
+  "unrelated": "insufficient_evidence"
+}

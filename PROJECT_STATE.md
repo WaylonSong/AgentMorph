@@ -26,3 +26,15 @@ Added src/agentmorph/{contracts,analyzer,scanner,cli}.py, benchmarks/v1/{cases.p
 1. Verify remote CI and supported Python versions after publication.
 2. Expand independent fixtures for aliases, decorators, implicit authorization and false positives. Report precision, recall and abstention.
 3. Isolate parsing under resource limits before handling hostile repositories. Current checks assume stable files and trusted output parents. POSIX only, UTF-8 only, no interprocedural analysis.
+
+## M1 benchmark follow-up
+
+GitHub Actions push run 49317037162 passed for 0016da4. The new evaluation CLI, analyzer changes, v2 and challenge fixtures, tests, workflow and evaluation notes were verified locally with Python 3.11.13.
+
+- python -m pytest -q — 14 passed
+- ruff check src tests benchmarks — passed
+- python -m mypy src — 6 modules passed
+- agentmorph evaluate --benchmark benchmarks/v2 — 17/17, exit 0
+- agentmorph evaluate --benchmark benchmarks/challenge — 5/8, exit 1 as expected
+
+See docs/evaluation.md for limitations, metrics and next actions. Model-assisted evaluation remains deferred.

@@ -1,0 +1,10 @@
+{
+  "queue": "candidate",
+  "sentiment": "candidate",
+  "route_email": "candidate",
+  "protocol": "keep",
+  "entitlement_check": "protected",
+  "visible": "protected",
+  "post_order": "protected",
+  "summarize": "review_required"
+}

@@ -6,19 +6,66 @@ from hashlib import sha256
 from .contracts import Assessment, Candidate, Decision, Signal, SourceRef
 
 GUARD = re.compile(
-	r"auth|permission|role|admin|access|can_|transaction|commit|rollback|payment|transfer|debit|credit|execute|policy|validate|verify|password|token|balance|charge|allow_|is_allowed|has_perm",
-	re.IGNORECASE,
+	r"(?:^|_)(?:auth|authenticate|authenticated|authorize|authorized|authorization|authentication|"
+	r"permissions?|roles?|admin|access|can|transactions?|commit|rollback|payments?|transfer|"
+	r"debit|credit|execute|policy|validate|verify|password|tokens?|balance|charge|allow|allowed|"
+	r"perm|permitted|scopes?|privileges?|acl|withdraw|deposit|payout|owner|entitlements?)(?:_|$)"
 )
+TEXT_METHODS = {"casefold", "lower", "strip", "upper"}
+TEXT_NAMES = {
+	"text",
+	"message",
+	"query",
+	"description",
+	"subject",
+	"feedback",
+	"body",
+	"comment",
+	"utterance",
+	"prompt",
+	"request",
+	"sentence",
+}
+
+
+def guarded(name: str) -> bool:
+	return bool(GUARD.search(re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "_", name).lower()))
+
+
+def target_name(expr: ast.expr) -> str:
+	while (
+		isinstance(expr, ast.Call)
+		and isinstance(expr.func, ast.Attribute)
+		and expr.func.attr in TEXT_METHODS
+	):
+		expr = expr.func.value
+	return expr.id if isinstance(expr, ast.Name) else ""
+
+
+def keyword_conditions(expr: ast.expr):
+	if isinstance(expr, ast.BoolOp):
+		for value in expr.values:
+			yield from keyword_conditions(value)
+	elif (
+		isinstance(expr, ast.Compare)
+		and isinstance(expr.left, ast.Constant)
+		and isinstance(expr.left.value, str)
+		and len(expr.ops) == 1
+		and isinstance(expr.ops[0], ast.In)
+	):
+		yield expr, target_name(expr.comparators[0])
+
+
 Function = ast.FunctionDef | ast.AsyncFunctionDef
 
 
-def signals(fn: Function) -> tuple[Signal, ...]:
+def signals(fn: Function, aliases: set[str]) -> tuple[Signal, ...]:
 	found: list[Signal] = []
 
 	def record(kind, node):
 		found.append(Signal(kind=kind, line=node.lineno))
 
-	if GUARD.search(fn.name):
+	if guarded(fn.name):
 		record("protected", fn)
 	stack: list[ast.AST] = list(ast.iter_child_nodes(fn))
 	while stack:
@@ -28,19 +75,23 @@ def signals(fn: Function) -> tuple[Signal, ...]:
 		stack.extend(ast.iter_child_nodes(node))
 		if isinstance(node, ast.If):
 			record("branch", node)
-		elif (
-			isinstance(node, ast.Compare)
-			and isinstance(node.left, ast.Constant)
-			and isinstance(node.left.value, str)
-			and isinstance(node.ops[0], ast.In)
-			and isinstance(node.comparators[0], ast.Name)
-		):
-			record("keyword", node)
+			for comparison, name in keyword_conditions(node.test):
+				if guarded(name) or name in {
+					"flags",
+					"options",
+					"headers",
+					"config",
+					"settings",
+				}:
+					record("protected", comparison)
+				elif set(name.lower().split("_")) & TEXT_NAMES:
+					record("keyword", comparison)
+					break
 		elif isinstance(node, ast.Call):
 			name = getattr(node.func, "attr", getattr(node.func, "id", ""))
 			if name in {"search", "match", "fullmatch", "findall", "compile"}:
 				record("regex", node)
-			elif name not in {"casefold", "lower", "strip", "upper"}:
+			elif name not in TEXT_METHODS:
 				record("call", node)
 		elif isinstance(node, ast.BinOp):
 			record("calculation", node)
@@ -52,7 +103,7 @@ def signals(fn: Function) -> tuple[Signal, ...]:
 				if isinstance(node, ast.Attribute)
 				else node.arg
 			)
-			if GUARD.search(name):
+			if guarded(name) or name in aliases:
 				record("protected", node)
 	return tuple(sorted(found, key=lambda s: (s.line, s.kind)))
 
@@ -92,6 +143,13 @@ def assess(items: tuple[Signal, ...]) -> Assessment:
 
 def analyze(path: str, source: str) -> list[Candidate]:
 	tree = ast.parse(source)
+	aliases = {
+		a.asname
+		for a in ast.walk(tree)
+		if isinstance(a, ast.alias)
+		and a.asname
+		and any(guarded(part) for part in a.name.split("."))
+	}
 	lines = source.count("\n") + 1
 	result: list[Candidate] = []
 	seen: Counter[str] = Counter()
@@ -111,7 +169,7 @@ def analyze(path: str, source: str) -> list[Candidate]:
 					start=min([node.lineno] + [d.lineno for d in node.decorator_list]),
 					end=end,
 				)
-				items = signals(node)
+				items = signals(node, aliases)
 				result.append(
 					Candidate(
 						id=sha256(key.encode()).hexdigest()[:24],
