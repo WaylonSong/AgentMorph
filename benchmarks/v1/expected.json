@@ -1,0 +1,9 @@
+{
+  "classify_request": "candidate",
+  "can_dispatch": "keep",
+  "hybrid": "review_required",
+  "identifier": "keep",
+  "total": "keep",
+  "save": "keep",
+  "unknown": "insufficient_evidence"
+}

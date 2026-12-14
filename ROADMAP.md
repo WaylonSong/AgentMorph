@@ -1,6 +1,6 @@
 # AgentMorph Roadmap
 
-All milestones are planned, not completed. Dates are intentionally not committed.
+M0 and M1 have local implementations. See PROJECT_STATE.md for verification. Dates are intentionally not committed.
 
 | Milestone | Deliverable | Exit gate |
 |---|---|---|
@@ -12,4 +12,4 @@ All milestones are planned, not completed. Dates are intentionally not committed
 | M5 Agentic modules | L3/L4 and dynamic evidence | Bounded tools, replay/shadow, approved rollout |
 | M6 MorphEvolve | Feedback and controlled optimization | Regression gates, monitoring, rollback |
 
-Prioritize a credible end-to-end case and a reproducible benchmark over breadth of language support. Review the roadmap after each milestone. See [M0/M1 plan](docs/plans/M1-morphscan.md) and [evaluation protocol](docs/evaluation.md).
+Prioritize a credible end-to-end case and a reproducible benchmark over breadth of language support. Review the roadmap after each milestone. See [M0/M1 plan](docs/M1-morphscan.md).

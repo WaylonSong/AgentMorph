@@ -1,18 +1,28 @@
 # AgentMorph · 2026-12-14
 
-M0 in progress. The original ten files are preserved at 1d51551. The complete archive was unavailable, so additional material such as the Chinese README and full related-work comparison still needs reconciliation. No remote configured.
+M1 offline scanner implemented locally. Remote origin is WaylonSong/AgentMorph. No remote CI result verified. The original archive reconciliation remains open.
 
-## Verified locally
+## Verification
 
-Python 3.11.13 with setuptools, wheel and pytest preinstalled in a local venv.
+Python 3.11.13, Pydantic 2.14.4, Ruff 0.17.5 and mypy 1.17.1. Dependencies were available from local caches. Public package index access was unavailable.
 
 ```sh
-uv --no-cache pip install --offline --no-build-isolation -e '.[test]'
-.venv/bin/python -m pytest -q
+source .venv/bin/activate
+uv --no-cache pip install --offline --no-build-isolation -e .
+ruff check src tests benchmarks
+python -m mypy src
+python -m pytest -q
+agentmorph scan ./examples/legacy-support --offline --output ./reports
 ```
 
-Two tests passed for package import and AST fixture boundaries. GitHub Actions is configured but unverified. Ruff and mypy have not run. No scanner, model, benchmark results or migration implementation yet.
+Lint passed, five source modules type checked, seven tests passed. A separate staged source export also passed seven tests and the CLI after an offline package build with existing dependencies. No clean online dependency installation was tested.
 
-## Next Codex task
+The example reports classify_request (4–10) as candidate and can_dispatch (13–14) as keep. Synthetic labels cover seven functions. No real-world performance claims.
 
-Read AGENTS.md, CODEX_HANDOFF.md and docs/M1-morphscan.md. Start T03 with versioned Pydantic contracts and tests for invalid ranges and stable IDs. Continue T04–T10 in dependency order. Keep source scanning offline, read-only and independent of fixture imports. Add lint and type checks to CI when available. Record actual outcomes here.
+## Changes and priorities
+
+Added src/agentmorph/{contracts,analyzer,scanner,cli}.py, benchmarks/v1/{cases.py,expected.json} and tests/test_scan.py. Updated tests/test_foundation.py formatting, pyproject.toml, .github/workflows/test.yml, README.md, ROADMAP.md, docs/architecture.md and PROJECT_STATE.md.
+
+1. Verify remote CI and supported Python versions after publication.
+2. Expand independent fixtures for aliases, decorators, implicit authorization and false positives. Report precision, recall and abstention.
+3. Isolate parsing under resource limits before handling hostile repositories. Current checks assume stable files and trusted output parents. POSIX only, UTF-8 only, no interprocedural analysis.

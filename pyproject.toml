@@ -8,9 +8,16 @@ version = "0.1.0.dev0"
 requires-python = ">=3.11"
 description = "Evidence-driven software modernization"
 readme = "README.md"
+dependencies = ["pydantic>=2.10,<3"]
+
+[project.scripts]
+agentmorph = "agentmorph.cli:main"
 
 [project.optional-dependencies]
-test = ["pytest>=8,<10"]
+test = ["pytest>=8,<10", "ruff", "mypy"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.ruff.format]
+indent-style = "tab"

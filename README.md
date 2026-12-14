@@ -8,7 +8,7 @@ Discover, assess, and safely transform suitable parts of existing software into 
 
 > Keep deterministic logic deterministic. Make semantic logic intelligent.
 
-**Status: design / pre-MVP.** This README describes the intended architecture and roadmap, not released functionality. CLI commands, report examples, and module names below are proposed interfaces. AgentMorph is a working project name; final naming and licensing are pending.
+**Status: M1 offline Python scanner available for local testing on macOS/Linux.** The broader architecture, model integration and migration workflow remain proposals. Naming and licensing are pending.
 
 ## Why AgentMorph?
 
@@ -111,20 +111,25 @@ The first milestone is a **read-only, evidence-backed agentification opportunity
 - Each recommendation records its rationale, uncertainty, suggested migration level, risks, preserved constraints, and required validation.
 - Missing evidence and unsupported code constructs are reported explicitly. The analyzer may abstain.
 
-### Proposed CLI
+### Quickstart (Python 3.11+)
 
 ```bash
-# Planned interface; not yet available
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e '.[test]'
+python -m pytest -q
 agentmorph scan ./examples/legacy-support --offline --output ./reports
-agentmorph scan ./examples/legacy-support --config ./agentmorph.yaml --output ./reports
-agentmorph evaluate --benchmark ./benchmarks/v1 --reports ./reports
 ```
 
-Offline mode uses deterministic analysis only, requires no model credentials, and performs no network calls. Model-assisted mode is explicitly enabled and uses a configurable provider adapter.
+Choose a new output directory outside the target for each run. Read `reports/report.md` or parse `reports/report.json` (schema 1.0). The synthetic example returns `candidate` for classify_request and `keep` for can_dispatch. Review diagnostics even on successful runs. The scanner may skip files.
+
+M1 parses UTF-8 Python using the host AST without importing the target. Use a trusted installation outside the target. It skips hidden paths, vendor and generated directories, common credential filenames and symlinks. Limits are 256 KiB per file, 16 MiB total, 10,000 entries and depth 24. Reports contain paths and symbols. Inspect them before sharing. Run on a stable snapshot. Resource limits do not isolate the parser against malicious input.
+
+M1 uses local names and syntax. It cannot prove intent or resolve arbitrary calls. A candidate requires human review. Config files, model assistance, evaluation CLI and the richer proposals below are future work.
 
 ### Candidate discovery
 
-The deterministic analyzer identifies signals such as:
+The longer-term discovery plan includes:
 
 - Natural-language keyword and regex matching; lexical similarity heuristics.
 - Large or repetitive condition chains; branching and exception density.
